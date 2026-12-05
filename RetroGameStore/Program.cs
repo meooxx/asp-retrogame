@@ -16,6 +16,9 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.Requ
 // Enable sessions
 builder.Services.AddSession();
 builder.Services.AddControllersWithViews();
+builder.Services.AddSingleton<IConfiguration>(builder.Configuration);
+
+
 // Adding Google OAuth
 builder.Services.AddAuthentication().AddGoogle(options =>
     {

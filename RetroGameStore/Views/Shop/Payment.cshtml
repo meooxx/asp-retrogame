@@ -1,0 +1,18 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+<script src="https://js.stripe.com/endive/stripe.js"></script>
+
+<section>
+    <div class="description">
+        <h3>Order Total</h3>
+        <h5>@String.Format("{0:C}",     @ViewBag.Total)</h5>
+        <p>@ViewBag.PublishableKey</p>
+    </div>
+    <form action="/Shop/ProcessPayment" method="POST">
+    <button type="submit" id="checkout-button">Checkout</button>
+</form>
+</section>

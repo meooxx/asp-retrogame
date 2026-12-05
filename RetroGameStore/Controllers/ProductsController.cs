@@ -55,24 +55,24 @@ public class ProductsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,Name,Price,CategoryId,Description")] Product product, IFormFile Photo)
+    public async Task<IActionResult> Create([Bind("Id,Name,Price,CategoryId,Description,Photo")] Product product)
     {
         if (ModelState.IsValid)
         {
             // Check for and process photo upload
-            if (Photo.Length > 0)
+            //if (Photo.Length > 0)
             {
-                // Get temp location of uploaded file
-                var tempFile = Path.GetTempFileName();
-                // Create unique file name using the Globally Unique Id (GUID) class
-                var fileName = Guid.NewGuid() + "." + Photo.FileName;
-                // Set dynamic destination path and file name
-                var uploadPath = System.IO.Directory.GetCurrentDirectory() + "\\wwwroot\\img\\product-uploads\\" + fileName;
-                // Use a stream to create a new file
-                using var stream = new FileStream(uploadPath, FileMode.Create);
-                await Photo.CopyToAsync(stream);
-                // Add unique file name as the photo property of the new product object
-                product.Photo = fileName;
+                //// Get temp location of uploaded file
+                //var tempFile = Path.GetTempFileName();
+                //// Create unique file name using the Globally Unique Id (GUID) class
+                //var fileName = Guid.NewGuid() + "." + Photo.FileName;
+                //// Set dynamic destination path and file name
+                //var uploadPath = System.IO.Directory.GetCurrentDirectory() + "\\wwwroot\\img\\product-uploads\\" + fileName;
+                //// Use a stream to create a new file
+                //using var stream = new FileStream(uploadPath, FileMode.Create);
+                //await Photo.CopyToAsync(stream);
+                //// Add unique file name as the photo property of the new product object
+                //product.Photo = fileName;
             }
             _context.Add(product);
             await _context.SaveChangesAsync();

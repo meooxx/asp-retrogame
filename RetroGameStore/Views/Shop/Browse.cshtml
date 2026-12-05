@@ -13,7 +13,7 @@
                 <div class="card-body">
                     <a class="h5" asp-controller="Products" asp-action="Details" asp-route-id="@p.Id">@p.Name</a>
                     @if (p.Photo != null) {
-                         <img class="d-block img-thumbnail text-center" src="~/img/product-uploads/@p.Photo" alt="Product image for @p.Name" />
+                         <img class="d-block img-thumbnail text-center" src="@p.Photo" alt="Product image for @p.Name" />
                     }
                     <h6>@String.Format("{0:c}", p.Price)</h6>
 

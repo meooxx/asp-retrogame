@@ -1,8 +1,15 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using RetroGameStore.Data;
 using RetroGameStore.Models;
+using Stripe;
+using System.Configuration;
+using Stripe.Checkout;
+
+
 
 namespace RetroGameStore.Controllers
 {
@@ -10,12 +17,19 @@ namespace RetroGameStore.Controllers
     {
         // dB connection
         private readonly ApplicationDbContext _context;
-
+        private IConfiguration _configuration;
         // Connect to dB whenever this controller is used
-        public ShopController(ApplicationDbContext context)
+        public ShopController(ApplicationDbContext context, IConfiguration configuration)
+
         {
+
             _context = context;
+
+            _configuration = configuration;
+
         }
+
+
 
         public IActionResult Index()
         {
@@ -135,8 +149,100 @@ namespace RetroGameStore.Controllers
             HttpContext.Session.SetObject("Order", order);
 
             // Load the payment page
-            return RedirectToAction("Pay");
+            return RedirectToAction("Payment");
+        }
+        [Authorize]
+        public IActionResult Checkout()
+        {
+            return View(new Order());
         }
 
+        // GET: /Shop/Payment
+        [Authorize]
+        public IActionResult Payment()
+
+        {
+
+            // Get the order from the Session variable
+
+            var order = HttpContext.Session.GetObject<Order>("Order");
+
+            // Fetch and display the Order Total to the customer
+
+            ViewBag.Total = order.OrderTotal;
+
+            // Also use the ViewBag to set the PublishableKey, which we can read from the Configuration
+
+            ViewBag.PublishableKey = _configuration.GetSection("Stripe")["PublishableKey"];
+
+            // Load the Payment view
+
+            return View();
+
+        }
+
+        // Post: /Shop/ProcessPayment   
+        [Authorize]
+        [HttpPost]
+        public ActionResult ProcessPayment()
+        {
+            // var domain = "http://localhost:7292";
+            var order = HttpContext.Session.GetObject<Order>("Order");
+            var orderTotal = order.OrderTotal;
+            // Get Stripe Secret Key from the configuration
+            StripeConfiguration.ApiKey = _configuration.GetSection("Stripe")["SecretKey"];
+
+            var options = new SessionCreateOptions
+            {
+                AllowedPaymentMethodTypes = new List<string>
+
+                {
+
+                    "card"
+
+                },
+                LineItems = new List<SessionLineItemOptions>
+                {
+                    new SessionLineItemOptions
+                    {
+                        Quantity = 1,
+
+                        PriceData = new SessionLineItemPriceDataOptions
+
+                        {
+
+                            UnitAmount = (long?)(orderTotal * 100), // amount in cents
+
+                            Currency = "cad",
+
+                            ProductData = new SessionLineItemPriceDataProductDataOptions
+
+                            {
+
+                                Name = "Retro Video Game Store Purchase"
+
+                            }
+
+                        }
+
+                    }
+                   
+                },   
+
+               
+                Mode = "payment",
+                SuccessUrl = "https://" + Request.Host + "/Shop/SaveOrder",
+                CancelUrl = "https://" + Request.Host + "/Shop/Cart",
+            };
+            // Now invoke Stripe payment
+
+            var service = new Stripe.Checkout.SessionService();
+
+            Stripe.Checkout.Session session = service.Create(options);
+            Response.Headers.Add("Location", session.Url);
+            return new StatusCodeResult(303);
+        }
     }
+
+
 }
